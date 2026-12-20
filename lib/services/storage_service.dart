@@ -10,6 +10,7 @@ class StorageService {
   static const String _profileKey = 'user_profile_data';
   static const String _firstRunKey = 'is_first_run_completed';
   static const String _streakStartKey = 'daily_streak_start_at';
+  static const String _seenWelcomeKey = 'has_seen_welcome';
 
   static SharedPreferences? _prefs;
 
@@ -56,6 +57,15 @@ class StorageService {
 
   static Future<void> saveGroqApiKey(String key) async {
     await _prefs?.setString(_groqKeyKey, key.trim());
+  }
+
+  // --- Karşılama (onboarding) durumu ---
+  static bool hasSeenWelcome() {
+    return _prefs?.getBool(_seenWelcomeKey) ?? false;
+  }
+
+  static Future<void> markWelcomeSeen() async {
+    await _prefs?.setBool(_seenWelcomeKey, true);
   }
 
   // --- Daily Streak ---

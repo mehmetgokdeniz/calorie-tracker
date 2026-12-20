@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 import 'glass.dart';
 
@@ -17,7 +18,9 @@ class CalorieProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final remaining = goalCalories - consumedCalories;
-    final progress = goalCalories > 0 ? (consumedCalories / goalCalories).clamp(0.0, 1.0) : 0.0;
+    final progress = goalCalories > 0
+        ? (consumedCalories / goalCalories).clamp(0.0, 1.0)
+        : 0.0;
     final isExceeded = remaining < 0;
 
     return GlassPanel(
@@ -31,24 +34,19 @@ class CalorieProgressCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'GÜNLÜK KALORİ DURUMU',
-                    style: TextStyle(
-                      color: Color(0xFF94A3B8),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
+                    style: AppTheme.sectionLabel(),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     isExceeded
                         ? '${remaining.abs()} kcal aşıldı'
                         : '$remaining kcal kaldı',
-                    style: TextStyle(
-                      color: isExceeded ? const Color(0xFFEF4444) : Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                    style: AppTheme.display(
+                      size: 24,
+                      weight: FontWeight.w800,
+                      color: isExceeded ? AppTheme.scoreLow : AppTheme.textPrimary,
                     ),
                   ),
                 ],
@@ -57,19 +55,18 @@ class CalorieProgressCard extends StatelessWidget {
                 onPressed: onAdjustGoal,
                 icon: const Icon(Icons.tune_rounded, size: 20),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppTheme.darkCardElevated,
-                  foregroundColor: Colors.white70,
+                  backgroundColor: AppTheme.cardAlt,
+                  foregroundColor: AppTheme.textSecondary,
                 ),
                 tooltip: 'Hedefi Değiştir',
               ),
             ],
           ),
           const SizedBox(height: 24),
-          // Custom Circular Progress Ring
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              // Ring Stack
+              // Halka
               SizedBox(
                 width: 120,
                 height: 120,
@@ -79,9 +76,9 @@ class CalorieProgressCard extends StatelessWidget {
                     CircularProgressIndicator(
                       value: progress,
                       strokeWidth: 10,
-                      backgroundColor: Colors.white.withValues(alpha: 0.08),
+                      backgroundColor: AppTheme.surfaceHighest,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isExceeded ? const Color(0xFFEF4444) : AppTheme.primaryEmerald,
+                        isExceeded ? AppTheme.scoreLow : AppTheme.amber,
                       ),
                       strokeCap: StrokeCap.round,
                     ),
@@ -90,17 +87,21 @@ class CalorieProgressCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isExceeded ? Icons.warning_amber_rounded : Icons.local_fire_department_rounded,
-                            color: isExceeded ? const Color(0xFFEF4444) : AppTheme.primaryEmerald,
+                            isExceeded
+                                ? Icons.warning_amber_rounded
+                                : Icons.local_fire_department_rounded,
+                            color: isExceeded
+                                ? AppTheme.scoreLow
+                                : AppTheme.amberInk,
                             size: 26,
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '%${(progress * 100).toInt()}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.display(
+                              size: 18,
+                              weight: FontWeight.w800,
+                              color: AppTheme.textPrimary,
                             ),
                           ),
                         ],
@@ -109,7 +110,6 @@ class CalorieProgressCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Stats Breakdown
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -117,7 +117,7 @@ class CalorieProgressCard extends StatelessWidget {
                     label: 'Alınan Kalori',
                     value: '$consumedCalories',
                     unit: 'kcal',
-                    color: AppTheme.primaryEmerald,
+                    color: AppTheme.amber,
                     icon: Icons.restaurant_rounded,
                   ),
                   const SizedBox(height: 12),
@@ -125,7 +125,7 @@ class CalorieProgressCard extends StatelessWidget {
                     label: 'Hedef Kalori',
                     value: '$goalCalories',
                     unit: 'kcal',
-                    color: const Color(0xFF38BDF8),
+                    color: AppTheme.mint,
                     icon: Icons.flag_rounded,
                   ),
                 ],
@@ -160,7 +160,7 @@ class _StatItem extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
+            color: color.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: color, size: 18),
@@ -171,26 +171,22 @@ class _StatItem extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
-                fontSize: 12,
-              ),
+              style: AppTheme.body(size: 12, color: AppTheme.textMuted),
             ),
             RichText(
               text: TextSpan(
                 text: value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                style: AppTheme.display(
+                  size: 18,
+                  weight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
                 ),
                 children: [
                   TextSpan(
                     text: ' $unit',
-                    style: const TextStyle(
-                      color: Color(0xFF94A3B8),
-                      fontSize: 12,
-                      fontWeight: FontWeight.normal,
+                    style: AppTheme.body(
+                      size: 12,
+                      color: AppTheme.textMuted,
                     ),
                   ),
                 ],

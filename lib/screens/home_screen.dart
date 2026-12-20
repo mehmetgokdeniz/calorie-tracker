@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -44,7 +42,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
 
     _refreshData();
-    // Profil boşsa onboarding başlat
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_profile.name.isEmpty ||
           _profile.age == 0 ||
@@ -54,9 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // VERİ
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── VERİ ──
   void _refreshData() {
     final allMeals = StorageService.getMeals();
     final now = DateTime.now();
@@ -72,16 +67,10 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // ONBOARDING — ADIM ADIM PROFİL TOPLAMA
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── ONBOARDING ──
   Future<void> _startOnboarding() async {
     if (!mounted) return;
-
-    // Gemini'den örnek profil dene (timeout'ta null dönerse manuel ekrana düş)
     final geminiResult = await _tryGeminiProfile();
-
-    // Gemini bilgisi gelse bile kullanıcıya onaylat / düzenleme imkânı ver
     await _showOnboardingSheet(prefilled: geminiResult);
   }
 
@@ -134,10 +123,6 @@ class _HomeScreenState extends State<HomeScreen> {
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppTheme.darkCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.only(
@@ -153,52 +138,48 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Tutamaç
                   Center(
                     child: Container(
                       width: 40,
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 20, top: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: AppTheme.outline,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                   ),
-                  // Başlık
                   Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryEmerald.withValues(
-                            alpha: 0.15,
-                          ),
+                          color: AppTheme.amber.withValues(alpha: 0.20),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.person_outline_rounded,
-                          color: AppTheme.primaryEmerald,
+                          color: AppTheme.amberInk,
                           size: 24,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Profilinizi Oluşturun',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.title(
+                              size: 18,
+                              weight: FontWeight.w700,
+                              color: AppTheme.textPrimary,
                             ),
                           ),
                           Text(
                             'Kişiselleştirilmiş hedefler için',
-                            style: TextStyle(
-                              color: Color(0xFF94A3B8),
-                              fontSize: 12,
+                            style: AppTheme.body(
+                              size: 12,
+                              color: AppTheme.textMuted,
                             ),
                           ),
                         ],
@@ -207,7 +188,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 22),
 
-                  // İsim
                   _buildField(
                     nameCtrl,
                     'Adınız Soyadınız',
@@ -218,7 +198,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Yaş + Cinsiyet yan yana
                   Row(
                     children: [
                       Expanded(
@@ -229,8 +208,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           isNumber: true,
                           validator: (v) {
                             final n = int.tryParse(v ?? '');
-                            if (n == null || n < 10 || n > 100)
+                            if (n == null || n < 10 || n > 100) {
                               return 'Geçerli yaş girin';
+                            }
                             return null;
                           },
                         ),
@@ -238,34 +218,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: gender,
-                          dropdownColor: AppTheme.darkCardElevated,
-                          decoration: InputDecoration(
+                          initialValue: gender,
+                          dropdownColor: AppTheme.cardAlt,
+                          decoration: const InputDecoration(
                             labelText: 'Cinsiyet',
-                            prefixIcon: const Icon(
-                              Icons.wc_outlined,
-                              color: AppTheme.primaryEmerald,
-                              size: 18,
-                            ),
-                            labelStyle: const TextStyle(
-                              color: Color(0xFF94A3B8),
-                            ),
-                            filled: true,
-                            fillColor: AppTheme.darkCardElevated,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 14,
-                            ),
+                            prefixIcon: Icon(Icons.wc_outlined, size: 18),
                           ),
-                          style: const TextStyle(color: Colors.white),
                           items: ['Erkek', 'Kadın']
                               .map(
-                                (g) =>
-                                    DropdownMenuItem(value: g, child: Text(g)),
+                                (g) => DropdownMenuItem(
+                                  value: g,
+                                  child: Text(g),
+                                ),
                               )
                               .toList(),
                           onChanged: (v) {
@@ -277,7 +241,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Boy + Kilo yan yana
                   Row(
                     children: [
                       Expanded(
@@ -289,8 +252,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           isNumber: true,
                           validator: (v) {
                             final n = double.tryParse(v ?? '');
-                            if (n == null || n < 100 || n > 250)
+                            if (n == null || n < 100 || n > 250) {
                               return '100-250 arası';
+                            }
                             return null;
                           },
                         ),
@@ -305,8 +269,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           isDecimal: true,
                           validator: (v) {
                             final n = double.tryParse(v ?? '');
-                            if (n == null || n < 20 || n > 300)
+                            if (n == null || n < 20 || n > 300) {
                               return '20-300 arası';
+                            }
                             return null;
                           },
                         ),
@@ -315,7 +280,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Hedef Kilo
                   _buildField(
                     targetWeightCtrl,
                     'Hedef Kilo (kg)',
@@ -330,7 +294,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Günlük su hedefi
                   _buildField(
                     waterGoalCtrl,
                     'Günlük Su Hedefi (ml)',
@@ -339,38 +302,26 @@ class _HomeScreenState extends State<HomeScreen> {
                     isNumber: true,
                     validator: (v) {
                       final n = int.tryParse(v ?? '');
-                      if (n == null || n < 500 || n > 8000)
+                      if (n == null || n < 500 || n > 8000) {
                         return '500-8000 arası';
+                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
 
-                  // Aktivite seviyesi
                   DropdownButtonFormField<ActivityLevel>(
-                    value: activity,
-                    dropdownColor: AppTheme.darkCardElevated,
+                    initialValue: activity,
+                    dropdownColor: AppTheme.cardAlt,
                     isExpanded: true,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Fiziksel Aktivite Düzeyi',
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.directions_run_rounded,
-                        color: AppTheme.primaryEmerald,
                         size: 18,
                       ),
-                      labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                      filled: true,
-                      fillColor: AppTheme.darkCardElevated,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
                     ),
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: AppTheme.body(size: 13, color: AppTheme.textPrimary),
                     items: ActivityLevel.values
                         .map(
                           (lvl) => DropdownMenuItem(
@@ -385,25 +336,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Kaydet
                   SizedBox(
                     height: 50,
                     child: ElevatedButton.icon(
                       icon: const Icon(Icons.check_rounded),
-                      label: const Text(
-                        'Profili Kaydet & Başla',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryEmerald,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
+                      label: const Text('Profili Kaydet & Başla'),
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;
 
@@ -418,12 +355,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           activityLevel: activity,
                           avatarIndex: 0,
                           waterIntakeMl: 0,
-                          waterGoalMl: int.tryParse(waterGoalCtrl.text) ?? 2500,
+                          waterGoalMl:
+                              int.tryParse(waterGoalCtrl.text) ?? 2500,
                           streakDays: StorageService.getStreakDays(),
                         );
 
                         await StorageService.saveProfile(profile);
-                        // Profil bazlı kalori hedefi öner
                         await StorageService.saveDailyCalorieGoal(
                           profile.recommendedCalories,
                         );
@@ -443,7 +380,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Form alanı builder yardımcısı
   Widget _buildField(
     TextEditingController ctrl,
     String label,
@@ -460,37 +396,22 @@ class _HomeScreenState extends State<HomeScreen> {
           : isNumber
           ? TextInputType.number
           : TextInputType.text,
-      style: const TextStyle(color: Colors.white),
+      style: AppTheme.body(size: 14, color: AppTheme.textPrimary),
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
         suffixText: suffix,
-        prefixIcon: Icon(icon, color: AppTheme.primaryEmerald, size: 18),
-        labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-        filled: true,
-        fillColor: AppTheme.darkCardElevated,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
+        prefixIcon: Icon(icon, size: 18),
         errorStyle: const TextStyle(fontSize: 10),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 14,
-        ),
       ),
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // TARAYICI & AYARLAR
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── TARAYICI & AYARLAR ──
   Future<void> _openScanner() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ScannerScreen(onMealAdded: _refreshData),
-      ),
+      MaterialPageRoute(builder: (_) => ScannerScreen(onMealAdded: _refreshData)),
     );
     _refreshData();
   }
@@ -503,9 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _refreshData();
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // MANUEL ÖĞÜN EKLEMESİ
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── MANUEL ÖĞÜN EKLEME ──
   void _showManualAddDialog() {
     final nameCtrl = TextEditingController();
     final calCtrl = TextEditingController();
@@ -517,10 +436,6 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.darkCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.only(
@@ -533,12 +448,12 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Manuel Öğün Ekle',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                style: AppTheme.title(
+                  size: 18,
+                  weight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -595,8 +510,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   return ChoiceChip(
                     label: Text('${type.iconAssetOrEmoji} ${type.displayName}'),
                     selected: isSelected,
-                    selectedColor: AppTheme.primaryEmerald,
-                    backgroundColor: AppTheme.darkCardElevated,
+                    selectedColor: AppTheme.ink,
+                    backgroundColor: AppTheme.cardAlt,
+                    labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : AppTheme.textPrimary,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
                     onSelected: (val) {
                       if (val) setModalState(() => selectedType = type);
                     },
@@ -635,9 +556,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // BUILD
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── BUILD ──
   @override
   Widget build(BuildContext context) {
     Widget currentBody;
@@ -663,28 +582,30 @@ class _HomeScreenState extends State<HomeScreen> {
       body: currentBody,
       floatingActionButton: FloatingActionButton(
         onPressed: _openScanner,
-        backgroundColor: AppTheme.primaryEmerald,
+        backgroundColor: AppTheme.amber,
+        foregroundColor: AppTheme.ink,
         elevation: 0,
         shape: CircleBorder(
-          side: BorderSide(
-            color: Colors.white.withValues(alpha: 0.35),
-            width: 2,
-          ),
+          side: BorderSide(color: AppTheme.card, width: 3),
         ),
         tooltip: 'Yemek Tara',
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 28,
-        ),
+        child: const Icon(Icons.camera_alt_rounded, size: 28),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.ink.withValues(alpha: 0.22),
+              blurRadius: 18,
+              offset: const Offset(0, -6),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           child: BottomAppBar(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: AppTheme.ink,
             shape: const CircularNotchedRectangle(),
             notchMargin: 8,
             elevation: 0,
@@ -706,9 +627,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildNavTab(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
-    final color = isSelected
-        ? AppTheme.primaryEmerald
-        : const Color(0xFF64748B);
+    final color = isSelected ? AppTheme.amber : const Color(0xFF8A8A88);
 
     return InkWell(
       onTap: () => setState(() => _currentIndex = index),
@@ -716,6 +635,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: color, size: 22),
@@ -734,9 +654,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // DASHBOARD
-  // ──────────────────────────────────────────────────────────────────────────
+  // ── DASHBOARD ──
   Widget _buildDashboard() {
     final consumedCalories = _todayMeals.fold<int>(
       0,
@@ -758,11 +676,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () async => _refreshData(),
-        color: AppTheme.primaryEmerald,
+        color: AppTheme.amber,
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           children: [
-            // Üst bar: avatar + selamlama + butonlar
+            // Üst bar
             Row(
               children: [
                 UserAvatarWidget(
@@ -780,10 +698,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           Flexible(
                             child: Text(
                               'Merhaba, $displayName 👋',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                              style: AppTheme.title(
+                                size: 18,
+                                weight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -796,9 +714,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.carbsColor.withValues(
-                                  alpha: 0.15,
-                                ),
+                                color: AppTheme.amber.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -806,16 +722,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   const Icon(
                                     Icons.local_fire_department_rounded,
-                                    color: AppTheme.carbsColor,
+                                    color: AppTheme.amberInk,
                                     size: 12,
                                   ),
                                   const SizedBox(width: 2),
                                   Text(
                                     '${_profile.streakDays}g',
-                                    style: const TextStyle(
-                                      color: AppTheme.carbsColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                    style: AppTheme.label(
+                                      size: 10,
+                                      weight: FontWeight.w700,
+                                      color: AppTheme.amberInk,
                                     ),
                                   ),
                                 ],
@@ -826,10 +742,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 2),
                       Text(
                         dateStr,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        style: AppTheme.body(
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: AppTheme.textMuted,
                         ),
                       ),
                     ],
@@ -839,8 +755,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: _showManualAddDialog,
                   icon: const Icon(Icons.add_rounded, size: 20),
                   style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.card,
+                    foregroundColor: AppTheme.textPrimary,
                   ),
                   tooltip: 'Manuel Ekle',
                 ),
@@ -849,8 +765,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: _openSettings,
                   icon: const Icon(Icons.settings_outlined, size: 20),
                   style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.card,
+                    foregroundColor: AppTheme.textPrimary,
                   ),
                   tooltip: 'Ayarlar',
                 ),
@@ -859,7 +775,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 18),
 
-            // Profil tamamlanmamışsa uyarı banner'ı
             if (_profile.name.isEmpty || _profile.height == 0.0)
               GestureDetector(
                 onTap: () => _startOnboarding(),
@@ -867,33 +782,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                    color: AppTheme.amber.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                      color: AppTheme.amber.withValues(alpha: 0.5),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.warning_amber_rounded,
-                        color: Color(0xFFF59E0B),
+                        color: AppTheme.amberInk,
                         size: 20,
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Profilinizi tamamlayın — kişiselleştirilmiş kalori hedefi için dokunun.',
-                          style: TextStyle(
-                            color: Color(0xFFF59E0B),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                          style: AppTheme.body(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: AppTheme.amberInk,
                           ),
                         ),
                       ),
-                      Icon(
+                      const Icon(
                         Icons.arrow_forward_ios_rounded,
-                        color: Color(0xFFF59E0B),
+                        color: AppTheme.amberInk,
                         size: 14,
                       ),
                     ],
@@ -901,59 +816,56 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-            // Yemek tarama banner — cam panel
+            // Tarama banner
             GestureDetector(
               onTap: _openScanner,
               child: GlassPanel(
                 radius: 24,
                 padding: const EdgeInsets.all(18),
-                tint: AppTheme.primaryEmerald,
-                tintAlpha: 0.18,
-                borderColor: AppTheme.primaryEmerald.withValues(alpha: 0.45),
+                tint: AppTheme.amber,
+                tintAlpha: 0.16,
+                borderColor: AppTheme.amber.withValues(alpha: 0.5),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryEmerald.withValues(alpha: 0.25),
+                        color: AppTheme.amber,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25),
-                        ),
                       ),
                       child: const Icon(
                         Icons.camera_alt_rounded,
-                        color: Colors.white,
+                        color: AppTheme.ink,
                         size: 28,
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Yemek Fotoğrafı Çek / Seç',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.title(
+                              size: 16,
+                              weight: FontWeight.w700,
+                              color: AppTheme.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Kalori ve besinleri anında hesapla',
-                            style: TextStyle(
-                              color: Color(0xFFCBD5E1),
-                              fontSize: 12,
+                            style: AppTheme.body(
+                              size: 12,
+                              color: AppTheme.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(
+                    const Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: Colors.white.withValues(alpha: 0.7),
+                      color: AppTheme.textMuted,
                       size: 16,
                     ),
                   ],
@@ -963,7 +875,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 18),
 
-            // Kalori progress kartı
             CalorieProgressCard(
               consumedCalories: consumedCalories,
               goalCalories: _dailyGoal,
@@ -972,7 +883,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 16),
 
-            // Makro kart
             MacroCard(
               currentProtein: totalProtein,
               currentCarbs: totalCarbs,
@@ -982,36 +892,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 16),
 
-            // Su takip kartı
             WaterTrackerCard(onWaterChanged: _refreshData),
 
             const SizedBox(height: 22),
 
-            // Bugünkü öğünler başlık
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'BUGÜNKÜ ÖĞÜNLER',
-                  style: TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
+                Text('BUGÜNKÜ ÖĞÜNLER', style: AppTheme.sectionLabel()),
                 Text(
                   '${_todayMeals.length} Öğün',
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 12,
-                  ),
+                  style: AppTheme.body(size: 12, color: AppTheme.textMuted),
                 ),
               ],
             ),
             const SizedBox(height: 12),
 
-            // Öğünler
             if (_todayMeals.isEmpty)
               GlassPanel(
                 radius: 22,
@@ -1024,20 +920,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(
                       Icons.restaurant_outlined,
                       size: 48,
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: AppTheme.outline,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Bugün henüz bir öğün eklenmedi',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w600,
+                      style: AppTheme.label(
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Fotoğraf çekerek veya manuel ekleyerek başlayın.',
-                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                      style: AppTheme.body(
+                        size: 12,
+                        color: AppTheme.textMuted,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),

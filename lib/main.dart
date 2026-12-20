@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'screens/home_screen.dart';
+
+import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
@@ -20,14 +21,14 @@ class KaloriHesaplaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'KaloriAI - Kalori Takip',
+      title: 'Kalori AI',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      // Tüm route'ların arkasında ortak cam zemin (aurora + blur katmanı)
+      theme: AppTheme.lightTheme,
+      // Tüm route'ların arkasında ortak sıcak krem zemin
       builder: (context, child) {
         return GlassBackground(child: child ?? const SizedBox.shrink());
       },
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

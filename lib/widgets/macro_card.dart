@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 import 'glass.dart';
 
@@ -18,7 +19,6 @@ class MacroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Standart dengeli dağılım hedefleri
     final targetProtein = (dailyCalorieGoal * 0.25 / 4).round();
     final targetCarbs = (dailyCalorieGoal * 0.50 / 4).round();
     final targetFat = (dailyCalorieGoal * 0.25 / 9).round();
@@ -29,15 +29,7 @@ class MacroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'MAKRO BESİN DEĞERLERİ',
-            style: TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
-          ),
+          Text('MAKRO BESİN DEĞERLERİ', style: AppTheme.sectionLabel()),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -100,7 +92,7 @@ class _MacroProgressItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: AppTheme.cardAlt,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
@@ -112,11 +104,11 @@ class _MacroProgressItem extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 16),
               Text(
-                '${(current).toStringAsFixed(0)}g',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                '${current.toStringAsFixed(0)}g',
+                style: AppTheme.title(
+                  size: 14,
+                  weight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
@@ -124,11 +116,7 @@ class _MacroProgressItem extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFF94A3B8),
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTheme.body(size: 11, color: AppTheme.textMuted),
           ),
           const SizedBox(height: 6),
           ClipRRect(
@@ -136,7 +124,7 @@ class _MacroProgressItem extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 5,
-              backgroundColor: Colors.white.withValues(alpha: 0.06),
+              backgroundColor: AppTheme.surfaceHighest,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -145,10 +133,7 @@ class _MacroProgressItem extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               '/${target.toInt()}g',
-              style: const TextStyle(
-                color: Color(0xFF64748B),
-                fontSize: 10,
-              ),
+              style: AppTheme.body(size: 10, color: AppTheme.textMuted),
             ),
           ),
         ],

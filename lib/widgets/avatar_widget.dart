@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class AvatarItem {
@@ -20,19 +21,19 @@ class AppAvatars {
     AvatarItem(
       label: 'Fit & Atletik',
       emoji: '🏃‍♂️',
-      gradientColors: [Color(0xFF10B981), Color(0xFF06B6D4)],
+      gradientColors: [Color(0xFFFDB813), Color(0xFFF0A217)],
       icon: Icons.directions_run_rounded,
     ),
     AvatarItem(
       label: 'Sağlıklı Yaşam',
       emoji: '🥑',
-      gradientColors: [Color(0xFF059669), Color(0xFF84CC16)],
+      gradientColors: [Color(0xFF19A95D), Color(0xFF5CDC8A)],
       icon: Icons.eco_rounded,
     ),
     AvatarItem(
       label: 'Enerjik & Hızlı',
       emoji: '⚡',
-      gradientColors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
+      gradientColors: [Color(0xFFF0A217), Color(0xFFE0651A)],
       icon: Icons.bolt_rounded,
     ),
     AvatarItem(
@@ -44,13 +45,13 @@ class AppAvatars {
     AvatarItem(
       label: 'Gurme & Diyet',
       emoji: '🥗',
-      gradientColors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+      gradientColors: [Color(0xFF19A95D), Color(0xFF7C5800)],
       icon: Icons.favorite_rounded,
     ),
     AvatarItem(
       label: 'Elit Şampiyon',
       emoji: '👑',
-      gradientColors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+      gradientColors: [Color(0xFFFDCA4B), Color(0xFF7C5800)],
       icon: Icons.workspace_premium_rounded,
     ),
   ];
@@ -82,7 +83,6 @@ class UserAvatarWidget extends StatelessWidget {
     final content = Stack(
       alignment: Alignment.center,
       children: [
-        // Outer Glow Ring
         Container(
           width: size,
           height: size,
@@ -95,12 +95,12 @@ class UserAvatarWidget extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: avatar.gradientColors[0].withValues(alpha: 0.35),
-                blurRadius: size * 0.25,
+                color: avatar.gradientColors[0].withValues(alpha: 0.30),
+                blurRadius: size * 0.22,
                 spreadRadius: 1,
               ),
             ],
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 2),
+            border: Border.all(color: AppTheme.card, width: 2),
           ),
           child: Center(
             child: Text(
@@ -116,14 +116,14 @@ class UserAvatarWidget extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: AppTheme.darkCard,
+                color: AppTheme.ink,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.primaryEmerald, width: 1.5),
+                border: Border.all(color: AppTheme.amber, width: 1.5),
               ),
               child: const Icon(
                 Icons.edit_rounded,
                 size: 14,
-                color: AppTheme.primaryEmerald,
+                color: AppTheme.amber,
               ),
             ),
           ),

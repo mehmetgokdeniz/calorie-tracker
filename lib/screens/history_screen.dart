@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/meal_item.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -46,10 +47,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void _showMealDetails(MealItem meal) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.darkCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -62,27 +59,39 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 Expanded(
                   child: Text(
                     meal.name,
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                    style: AppTheme.title(
+                      size: 20,
+                      weight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                 ),
                 Text(
                   '${meal.calories} kcal',
-                  style: const TextStyle(color: AppTheme.primaryLight, fontSize: 20, fontWeight: FontWeight.bold),
+                  style: AppTheme.display(
+                    size: 20,
+                    weight: FontWeight.w800,
+                    color: AppTheme.amberInk,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '${meal.mealType.displayName} • ${meal.portion}',
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+              style: AppTheme.body(size: 13, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 16),
-            const Divider(color: AppTheme.darkBorder),
+            const Divider(),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildMacroCol('Protein', '${meal.protein}g', AppTheme.proteinColor),
+                _buildMacroCol(
+                  'Protein',
+                  '${meal.protein}g',
+                  AppTheme.proteinColor,
+                ),
                 _buildMacroCol('Karb.', '${meal.carbs}g', AppTheme.carbsColor),
                 _buildMacroCol('Yağ', '${meal.fat}g', AppTheme.fatColor),
                 _buildMacroCol('Lif', '${meal.fiber}g', AppTheme.fiberColor),
@@ -93,12 +102,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.darkCardElevated,
+                  color: AppTheme.cardAlt,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   meal.healthTip,
-                  style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13),
+                  style: AppTheme.body(
+                    size: 13,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -109,9 +121,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 runSpacing: 6,
                 children: meal.ingredients.map((ing) {
                   return Chip(
-                    label: Text(ing, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                    backgroundColor: AppTheme.darkCardElevated,
-                    side: const BorderSide(color: AppTheme.darkBorder),
+                    label: Text(
+                      ing,
+                      style: AppTheme.body(size: 11, color: AppTheme.textSecondary),
+                    ),
+                    backgroundColor: AppTheme.cardAlt,
+                    side: const BorderSide(color: AppTheme.outline),
                   );
                 }).toList(),
               ),
@@ -126,9 +141,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _buildMacroCol(String label, String val, Color color) {
     return Column(
       children: [
-        Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: AppTheme.label(size: 12, weight: FontWeight.w600, color: color),
+        ),
         const SizedBox(height: 4),
-        Text(val, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(
+          val,
+          style: AppTheme.title(
+            size: 16,
+            weight: FontWeight.w700,
+            color: AppTheme.textPrimary,
+          ),
+        ),
       ],
     );
   }
@@ -139,16 +164,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ? _allMeals
         : _allMeals.where((m) => m.mealType == _filterType).toList();
 
-    final totalCalories = filteredMeals.fold<int>(0, (sum, m) => sum + m.calories);
+    final totalCalories = filteredMeals.fold<int>(
+      0,
+      (sum, m) => sum + m.calories,
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: const Text('Öğün Geçmişi'),
-      ),
+      appBar: AppBar(title: const Text('Öğün Geçmişi')),
       body: Column(
         children: [
-          // Filter Chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -157,8 +182,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ChoiceChip(
                   label: const Text('Tümü'),
                   selected: _filterType == null,
-                  selectedColor: AppTheme.primaryEmerald,
-                  backgroundColor: AppTheme.darkCard,
+                  selectedColor: AppTheme.ink,
+                  backgroundColor: AppTheme.cardAlt,
+                  labelStyle: TextStyle(
+                    color: _filterType == null
+                        ? Colors.white
+                        : AppTheme.textPrimary,
+                    fontWeight: _filterType == null
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
                   onSelected: (_) => setState(() => _filterType = null),
                 ),
                 const SizedBox(width: 8),
@@ -169,8 +202,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: ChoiceChip(
                       label: Text('${type.iconAssetOrEmoji} ${type.displayName}'),
                       selected: isSelected,
-                      selectedColor: AppTheme.primaryEmerald,
-                      backgroundColor: AppTheme.darkCard,
+                      selectedColor: AppTheme.ink,
+                      backgroundColor: AppTheme.cardAlt,
+                      labelStyle: TextStyle(
+                        color: isSelected
+                            ? Colors.white
+                            : AppTheme.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                       onSelected: (val) {
                         setState(() => _filterType = val ? type : null);
                       },
@@ -180,8 +221,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ],
             ),
           ),
-
-          // Total Banner
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
             child: Row(
@@ -189,39 +228,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
               children: [
                 Text(
                   '${filteredMeals.length} Öğün Listelendi',
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                  style: AppTheme.body(size: 13, color: AppTheme.textMuted),
                 ),
                 Text(
                   'Toplam: $totalCalories kcal',
-                  style: const TextStyle(
-                    color: AppTheme.primaryLight,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                  style: AppTheme.label(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: AppTheme.amberInk,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 8),
-
-          // Meal List
           Expanded(
             child: filteredMeals.isEmpty
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.no_meals_rounded, size: 54, color: Colors.white.withValues(alpha: 0.2)),
+                        Icon(
+                          Icons.no_meals_rounded,
+                          size: 54,
+                          color: AppTheme.outline,
+                        ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Kayıtlı öğün bulunamadı',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 16),
+                          style: AppTheme.body(
+                            size: 16,
+                            color: AppTheme.textMuted,
+                          ),
                         ),
                       ],
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     itemCount: filteredMeals.length,
                     itemBuilder: (context, index) {
                       final meal = filteredMeals[index];

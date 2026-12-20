@@ -1,6 +1,8 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/ai_analysis_result.dart';
 import '../models/meal_item.dart';
 import '../services/gemini_service.dart';
@@ -55,7 +57,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           _selectedImageBytes = bytes;
           _selectedImageMime = mime;
           _selectedImageName = pickedFile.name;
-          _analysisResult = null; // Eski sonucu sıfırla
+          _analysisResult = null;
         });
       }
     } catch (e) {
@@ -63,7 +65,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Fotoğraf seçilirken bir hata oluştu: $e'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppTheme.scoreLow,
           ),
         );
       }
@@ -80,18 +82,19 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _startAnalysis({bool forceDemo = false}) async {
-    // Fotoğraf veya metin var mı kontrolü
-    if (_selectedImageBytes == null && _promptController.text.trim().isEmpty) {
+    if (_selectedImageBytes == null &&
+        _promptController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Lütfen bir yemek fotoğrafı seçin veya yemek adını yazın.'),
-          backgroundColor: Colors.orangeAccent,
+          content: Text(
+            'Lütfen bir yemek fotoğrafı seçin veya yemek adını yazın.',
+          ),
+          backgroundColor: AppTheme.amberInk,
         ),
       );
       return;
     }
 
-    // API Key kontrolü
     if (!forceDemo && !GeminiService.hasApiKey()) {
       _showMissingApiKeyDialog();
       return;
@@ -104,7 +107,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
     });
 
     if (forceDemo) {
-      // Demo simülasyonu
       await Future.delayed(const Duration(milliseconds: 1400));
       if (mounted) {
         setState(() {
@@ -119,7 +121,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
       return;
     }
 
-    // Gerçek Gemini API Çağrısı
     final result = await GeminiService.analyzeFood(
       imageBytes: _selectedImageBytes,
       mimeType: _selectedImageMime,
@@ -135,8 +136,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
       if (!result.isSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.errorMessage ?? 'Analiz sırasında bir hata oluştu.'),
-            backgroundColor: Colors.redAccent,
+            content: Text(
+              result.errorMessage ?? 'Analiz sırasında bir hata oluştu.',
+            ),
+            backgroundColor: AppTheme.scoreLow,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -148,18 +151,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.darkCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.key_rounded, color: AppTheme.primaryEmerald),
+            Icon(Icons.key_rounded, color: AppTheme.amberInk),
             SizedBox(width: 8),
-            Text('Gemini API Anahtarı', style: TextStyle(color: Colors.white, fontSize: 18)),
+            Text('Gemini API Anahtarı'),
           ],
         ),
         content: const Text(
           'Yapay zeka analizini kullanabilmek için Gemini API anahtarınızı girmeniz gerekmektedir.\n\nŞimdi Ayarlar sayfasından anahtarınızı ekleyebilir veya arayüzü test etmek için Demo Modunu kullanabilirsiniz.',
-          style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 14),
         ),
         actions: [
           TextButton(
@@ -167,7 +167,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
               Navigator.pop(ctx);
               _startAnalysis(forceDemo: true);
             },
-            child: const Text('Demo Olarak Dene', style: TextStyle(color: AppTheme.carbsColor)),
+            child: const Text('Demo Olarak Dene'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -216,7 +216,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
               Text('${newMeal.name} günlüğünüze kaydedildi!'),
             ],
           ),
-          backgroundColor: AppTheme.primaryEmerald,
         ),
       );
       Navigator.pop(context);
@@ -247,20 +246,19 @@ class _ScannerScreenState extends State<ScannerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Resim Alanı
             _buildImagePickerBox(),
             const SizedBox(height: 16),
-
-            // Opsiyonel Not Girişi
             TextField(
               controller: _promptController,
               decoration: InputDecoration(
-                hintText: 'Ekstra bilgi veya yemek adı (Örn: 1 kase mercimek, az yağlı)...',
-                prefixIcon: const Icon(Icons.edit_note_rounded, color: AppTheme.primaryEmerald),
+                hintText:
+                    'Ekstra bilgi veya yemek adı (Örn: 1 kase mercimek, az yağlı)...',
+                prefixIcon: const Icon(Icons.edit_note_rounded),
                 suffixIcon: _promptController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () => setState(() => _promptController.clear()),
+                        onPressed: () =>
+                            setState(() => _promptController.clear()),
                       )
                     : null,
               ),
@@ -269,8 +267,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 20),
-
-            // Analiz Butonu
             SizedBox(
               height: 54,
               child: ElevatedButton.icon(
@@ -279,37 +275,44 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Icon(Icons.auto_awesome_rounded),
                 label: Text(
-                  _isLoading ? _loadingMessage : 'Yapay Zeka ile Kalori Hesapla',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryEmerald,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  _isLoading
+                      ? _loadingMessage
+                      : 'Yapay Zeka ile Kalori Hesapla',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
-
             if (!GeminiService.hasApiKey() && !_isLoading) ...[
               const SizedBox(height: 8),
               Center(
                 child: TextButton.icon(
                   onPressed: () => _startAnalysis(forceDemo: true),
-                  icon: const Icon(Icons.play_circle_outline, size: 18, color: AppTheme.carbsColor),
+                  icon: const Icon(
+                    Icons.play_circle_outline,
+                    size: 18,
+                    color: AppTheme.amberInk,
+                  ),
                   label: const Text(
                     'API anahtarsız Demo Sonucu Dene',
-                    style: TextStyle(color: AppTheme.carbsColor, fontSize: 13),
+                    style: TextStyle(
+                      color: AppTheme.amberInk,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
             ],
-
             const SizedBox(height: 24),
-
-            // Analiz Sonuç Kartı
             if (_analysisResult != null && _analysisResult!.isSuccess)
               _buildAnalysisResultCard(),
           ],
@@ -327,7 +330,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.primaryEmerald, width: 2),
+              border: Border.all(color: AppTheme.amber, width: 2),
               image: DecorationImage(
                 image: MemoryImage(_selectedImageBytes!),
                 fit: BoxFit.cover,
@@ -358,7 +361,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: AppTheme.primaryEmerald, size: 16),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: AppTheme.amber,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     _selectedImageName ?? 'Görsel Seçildi',
@@ -378,63 +385,71 @@ class _ScannerScreenState extends State<ScannerScreen> {
       child: Container(
         height: 200,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: AppTheme.cardAlt,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryEmerald.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.camera_alt_rounded,
-              color: AppTheme.primaryEmerald,
-              size: 38,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Yemek Fotoğrafı Yükleyin',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Gemini Vision tabağınızdaki yemeği otomatik tanır',
-            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => _pickImage(ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_rounded, size: 18),
-                label: const Text('Kamera'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: AppTheme.darkBorder),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.amber.withValues(alpha: 0.20),
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: 12),
-              ElevatedButton.icon(
-                onPressed: () => _pickImage(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_rounded, size: 18),
-                label: const Text('Galeri'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.12),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
+              child: const Icon(
+                Icons.camera_alt_rounded,
+                color: AppTheme.amberInk,
+                size: 38,
               ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Yemek Fotoğrafı Yükleyin',
+              style: AppTheme.title(
+                size: 16,
+                weight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Gemini Vision tabağınızdaki yemeği otomatik tanır',
+              style: AppTheme.body(size: 12, color: AppTheme.textMuted),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _pickImage(ImageSource.camera),
+                  icon: const Icon(Icons.photo_camera_rounded, size: 18),
+                  label: const Text('Kamera'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.textPrimary,
+                    side: const BorderSide(color: AppTheme.outline),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: () => _pickImage(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_rounded, size: 18),
+                  label: const Text('Galeri'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.cardAlt,
+                    foregroundColor: AppTheme.textPrimary,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -461,27 +476,31 @@ class _ScannerScreenState extends State<ScannerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.auto_awesome, color: AppTheme.primaryEmerald, size: 20),
-                  SizedBox(width: 6),
+                  const Icon(
+                    Icons.auto_awesome,
+                    color: AppTheme.amberInk,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 6),
                   Text(
                     'AI ANALİZ SONUCU',
-                    style: TextStyle(
-                      color: AppTheme.primaryEmerald,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      letterSpacing: 1.1,
-                    ),
+                    style: AppTheme.sectionLabel(color: AppTheme.amberInk),
                   ),
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: scoreColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: scoreColor.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: scoreColor.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -489,10 +508,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     const SizedBox(width: 4),
                     Text(
                       'Sağlık: ${result.healthScore}/10',
-                      style: TextStyle(
+                      style: AppTheme.label(
+                        size: 12,
+                        weight: FontWeight.w700,
                         color: scoreColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -501,54 +520,62 @@ class _ScannerScreenState extends State<ScannerScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          // Food Name & Portion
           Text(
             result.foodName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+            style: AppTheme.display(
+              size: 22,
+              weight: FontWeight.w800,
+              color: AppTheme.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Tahmini Porsiyon: ${result.portion}',
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+            style: AppTheme.body(size: 13, color: AppTheme.textMuted),
           ),
           const SizedBox(height: 18),
 
-          // Total Calorie Highlight
           Container(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppTheme.primaryEmerald.withValues(alpha: 0.22),
-                  AppTheme.primaryEmerald.withValues(alpha: 0.08),
+                  AppTheme.amber.withValues(alpha: 0.24),
+                  AppTheme.amber.withValues(alpha: 0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.primaryEmerald.withValues(alpha: 0.45)),
+              border: Border.all(
+                color: AppTheme.amber.withValues(alpha: 0.5),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.local_fire_department_rounded, color: AppTheme.carbsColor, size: 28),
-                    SizedBox(width: 10),
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: AppTheme.amberInk,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 10),
                     Text(
                       'Toplam Kalori',
-                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                      style: AppTheme.title(
+                        size: 16,
+                        weight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
+                      ),
                     ),
                   ],
                 ),
                 Text(
                   '${result.calories} kcal',
-                  style: const TextStyle(
-                    color: AppTheme.primaryLight,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                  style: AppTheme.display(
+                    size: 24,
+                    weight: FontWeight.w800,
+                    color: AppTheme.amberInk,
                   ),
                 ),
               ],
@@ -556,47 +583,80 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Macro Breakdown Grid
           Row(
             children: [
-              Expanded(child: _buildMacroBadge('Protein', '${result.protein}g', AppTheme.proteinColor)),
+              Expanded(
+                child: _buildMacroBadge(
+                  'Protein',
+                  '${result.protein}g',
+                  AppTheme.proteinColor,
+                ),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: _buildMacroBadge('Karb.', '${result.carbs}g', AppTheme.carbsColor)),
+              Expanded(
+                child: _buildMacroBadge(
+                  'Karb.',
+                  '${result.carbs}g',
+                  AppTheme.carbsColor,
+                ),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: _buildMacroBadge('Yağ', '${result.fat}g', AppTheme.fatColor)),
+              Expanded(
+                child: _buildMacroBadge(
+                  'Yağ',
+                  '${result.fat}g',
+                  AppTheme.fatColor,
+                ),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: _buildMacroBadge('Lif', '${result.fiber}g', AppTheme.fiberColor)),
+              Expanded(
+                child: _buildMacroBadge(
+                  'Lif',
+                  '${result.fiber}g',
+                  AppTheme.fiberColor,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 18),
 
-          // Dietitian Advice / Evaluation
           if (result.advice.isNotEmpty) ...[
-            const Text(
+            Text(
               'Diyetisyen & AI Değerlendirmesi',
-              style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+              style: AppTheme.label(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
             ),
             const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppTheme.cardAlt,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.glassBorder),
+                border: Border.all(color: AppTheme.outline),
               ),
               child: Text(
                 result.advice,
-                style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 13, height: 1.4),
+                style: AppTheme.body(
+                  size: 13,
+                  height: 1.4,
+                  color: AppTheme.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 14),
           ],
 
-          // Ingredients Chips
           if (result.ingredients.isNotEmpty) ...[
-            const Text(
+            Text(
               'Tespit Edilen İçerikler',
-              style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+              style: AppTheme.label(
+                size: 13,
+                weight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -604,21 +664,30 @@ class _ScannerScreenState extends State<ScannerScreen> {
               runSpacing: 6,
               children: result.ingredients.map((ing) {
                 return Chip(
-                  label: Text(ing, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                  backgroundColor: AppTheme.darkCardElevated,
+                  label: Text(
+                    ing,
+                    style: AppTheme.body(
+                      size: 11,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  backgroundColor: AppTheme.cardAlt,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  side: const BorderSide(color: AppTheme.darkBorder),
+                  side: const BorderSide(color: AppTheme.outline),
                 );
               }).toList(),
             ),
             const SizedBox(height: 20),
           ],
 
-          // Meal Type Selector
-          const Text(
+          Text(
             'Hangi Öğüne Eklensin?',
-            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+            style: AppTheme.label(
+              size: 13,
+              weight: FontWeight.w700,
+              color: AppTheme.textPrimary,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -628,11 +697,13 @@ class _ScannerScreenState extends State<ScannerScreen> {
               return ChoiceChip(
                 label: Text('${type.iconAssetOrEmoji} ${type.displayName}'),
                 selected: isSelected,
-                selectedColor: AppTheme.primaryEmerald,
-                backgroundColor: AppTheme.darkCardElevated,
+                selectedColor: AppTheme.ink,
+                backgroundColor: AppTheme.cardAlt,
                 labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF94A3B8),
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? Colors.white : AppTheme.textPrimary,
+                  fontWeight: isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                 ),
                 onSelected: (selected) {
                   if (selected) setState(() => _selectedMealType = type);
@@ -642,17 +713,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Save Button
           SizedBox(
             width: double.infinity,
             height: 52,
             child: ElevatedButton.icon(
               onPressed: _saveToDiary,
               icon: const Icon(Icons.bookmark_add_rounded),
-              label: const Text('Günlüğüme Kaydet', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryEmerald,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              label: const Text(
+                'Günlüğüme Kaydet',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -673,12 +742,16 @@ class _ScannerScreenState extends State<ScannerScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+            style: AppTheme.label(size: 11, weight: FontWeight.w600, color: color),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            style: AppTheme.title(
+              size: 13,
+              weight: FontWeight.w700,
+              color: AppTheme.textPrimary,
+            ),
           ),
         ],
       ),

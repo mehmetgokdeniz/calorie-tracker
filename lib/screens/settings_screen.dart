@@ -48,7 +48,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Gemini API Anahtarı başarıyla kaydedildi!'),
-          backgroundColor: AppTheme.primaryEmerald,
         ),
       );
       setState(() {});
@@ -90,7 +89,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Groq API Anahtarı başarıyla kaydedildi!'),
-          backgroundColor: AppTheme.primaryEmerald,
         ),
       );
       setState(() {});
@@ -136,7 +134,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           content: Text(
             'Günlük kalori hedefi $newGoal kcal olarak güncellendi!',
           ),
-          backgroundColor: AppTheme.primaryEmerald,
           duration: const Duration(seconds: 1),
         ),
       );
@@ -148,11 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.darkCard,
-        title: const Text(
-          'Özel Kalori Hedefi',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Özel Kalori Hedefi'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -185,14 +178,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.darkCard,
-        title: const Text(
-          'Verileri Sıfırla',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Verileri Sıfırla'),
         content: const Text(
           'Tüm kaydedilmiş öğünleriniz silinecek. Bu işlem geri alınamaz. Emin misiniz?',
-          style: TextStyle(color: Color(0xFFCBD5E1)),
         ),
         actions: [
           TextButton(
@@ -201,7 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppTheme.scoreLow,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Tümünü Sil'),
@@ -230,14 +218,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          // Section 1: Gemini API Configuration
           _buildSectionHeader('GEMINI API AYARLARI', Icons.smart_toy_rounded),
           const SizedBox(height: 12),
           GlassPanel(
             radius: 24,
             padding: const EdgeInsets.all(18),
             borderColor: isConfigured
-                ? AppTheme.primaryEmerald.withValues(alpha: 0.5)
+                ? AppTheme.amber.withValues(alpha: 0.5)
                 : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,12 +232,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Gemini API Anahtarı',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                    Expanded(
+                      child: Text(
+                        'Gemini API Anahtarı',
+                        style: AppTheme.title(
+                          size: 16,
+                          weight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                     ),
                     Container(
@@ -260,27 +249,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isConfigured
-                            ? AppTheme.primaryEmerald.withValues(alpha: 0.15)
-                            : const Color(0xFFEF4444).withValues(alpha: 0.15),
+                            ? AppTheme.amber.withValues(alpha: 0.18)
+                            : AppTheme.scoreLow.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         isConfigured ? 'Aktif' : 'Tanımsız',
-                        style: TextStyle(
+                        style: AppTheme.label(
+                          size: 12,
+                          weight: FontWeight.w700,
                           color: isConfigured
-                              ? AppTheme.primaryLight
-                              : const Color(0xFFEF4444),
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                              ? AppTheme.amberInk
+                              : AppTheme.scoreLow,
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Google AI Studio üzerinden ücretsiz aldığınız API anahtarınızı buraya yapıştırıp kaydedebilirsiniz veya sohbette bana iletebilirsiniz.',
-                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                  style: AppTheme.body(
+                    size: 13,
+                    color: AppTheme.textMuted,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -288,10 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   obscureText: _obscureApiKey,
                   decoration: InputDecoration(
                     hintText: 'AIzaSy...',
-                    prefixIcon: const Icon(
-                      Icons.vpn_key_rounded,
-                      color: AppTheme.primaryEmerald,
-                    ),
+                    prefixIcon: const Icon(Icons.vpn_key_rounded),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureApiKey
@@ -315,7 +304,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppTheme.ink,
                                 ),
                               )
                             : const Icon(
@@ -324,8 +313,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                         label: const Text('Bağlantıyı Test Et'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: AppTheme.darkBorder),
+                          foregroundColor: AppTheme.textPrimary,
+                          side: const BorderSide(color: AppTheme.outline),
                         ),
                       ),
                     ),
@@ -346,18 +335,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: _testSuccess == true
-                          ? AppTheme.primaryEmerald.withValues(alpha: 0.12)
-                          : const Color(0xFFEF4444).withValues(alpha: 0.12),
+                          ? AppTheme.mint.withValues(alpha: 0.14)
+                          : AppTheme.scoreLow.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       _testMessage!,
-                      style: TextStyle(
+                      style: AppTheme.body(
+                        size: 12,
+                        weight: FontWeight.w500,
                         color: _testSuccess == true
-                            ? AppTheme.primaryLight
-                            : const Color(0xFFEF4444),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                            ? AppTheme.mintDeep
+                            : AppTheme.scoreLow,
                       ),
                     ),
                   ),
@@ -368,7 +357,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 28),
 
-          // Section 1b: Groq API Configuration (fallback sağlayıcı)
           _buildSectionHeader(
             'GROQ API AYARLARI (YEDEK SAĞLAYICI)',
             Icons.bolt_rounded,
@@ -378,7 +366,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             radius: 24,
             padding: const EdgeInsets.all(18),
             borderColor: isConfigured
-                ? AppTheme.primaryEmerald.withValues(alpha: 0.5)
+                ? AppTheme.amber.withValues(alpha: 0.5)
                 : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,13 +374,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Groq API Anahtarı',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                        style: AppTheme.title(
+                          size: 16,
+                          weight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ),
@@ -402,24 +390,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryEmerald.withValues(alpha: 0.15),
+                        color: AppTheme.mint.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Yedek Aktif',
-                        style: TextStyle(
-                          color: AppTheme.primaryLight,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.label(
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: AppTheme.mintDeep,
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Gemini yanıt vermezse veya kotası biterse analizler otomatik olarak Groq ile devam eder. Anahtar girmezseniz yerleşik anahtar kullanılır.',
-                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                  style: AppTheme.body(size: 13, color: AppTheme.textMuted),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -427,10 +415,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   obscureText: _obscureGroqKey,
                   decoration: InputDecoration(
                     hintText: 'gsk_...',
-                    prefixIcon: const Icon(
-                      Icons.vpn_key_rounded,
-                      color: Color(0xFFF59E0B),
-                    ),
+                    prefixIcon: const Icon(Icons.vpn_key_rounded),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureGroqKey
@@ -454,7 +439,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppTheme.ink,
                                 ),
                               )
                             : const Icon(
@@ -463,8 +448,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                         label: const Text('Bağlantıyı Test Et'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: AppTheme.darkBorder),
+                          foregroundColor: AppTheme.textPrimary,
+                          side: const BorderSide(color: AppTheme.outline),
                         ),
                       ),
                     ),
@@ -485,18 +470,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: _groqTestSuccess == true
-                          ? AppTheme.primaryEmerald.withValues(alpha: 0.12)
-                          : const Color(0xFFEF4444).withValues(alpha: 0.12),
+                          ? AppTheme.mint.withValues(alpha: 0.14)
+                          : AppTheme.scoreLow.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       _groqTestMessage!,
-                      style: TextStyle(
+                      style: AppTheme.body(
+                        size: 12,
+                        weight: FontWeight.w500,
                         color: _groqTestSuccess == true
-                            ? AppTheme.primaryLight
-                            : const Color(0xFFEF4444),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                            ? AppTheme.mintDeep
+                            : AppTheme.scoreLow,
                       ),
                     ),
                   ),
@@ -507,7 +492,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 28),
 
-          // Section 2: Daily Calorie Target
           _buildSectionHeader('GÜNLÜK HEDEF', Icons.track_changes_rounded),
           const SizedBox(height: 12),
           GlassPanel(
@@ -519,20 +503,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Günlük Kalori Hedefi',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                      style: AppTheme.title(
+                        size: 16,
+                        weight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
                     Text(
                       '$_dailyGoal kcal',
-                      style: const TextStyle(
-                        color: AppTheme.primaryLight,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                      style: AppTheme.title(
+                        size: 18,
+                        weight: FontWeight.w700,
+                        color: AppTheme.amberInk,
                       ),
                     ),
                   ],
@@ -550,8 +534,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       label: const Text('Özel Hedef...'),
                       avatar: const Icon(Icons.edit, size: 14),
                       onPressed: _showCustomGoalDialog,
-                      backgroundColor: Colors.white.withValues(alpha: 0.10),
-                      side: const BorderSide(color: AppTheme.glassBorder),
+                      backgroundColor: AppTheme.cardAlt,
+                      side: const BorderSide(color: AppTheme.outline),
                     ),
                   ],
                 ),
@@ -561,7 +545,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 28),
 
-          // Section 3: Data Management & About
           _buildSectionHeader('VERİ & HAKKINDA', Icons.info_outline_rounded),
           const SizedBox(height: 12),
           GlassPanel(
@@ -572,46 +555,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: const Icon(
                     Icons.delete_sweep_rounded,
-                    color: Color(0xFFEF4444),
+                    color: AppTheme.scoreLow,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Öğün Geçmişini Sıfırla',
-                    style: TextStyle(color: Colors.white),
+                    style: AppTheme.body(
+                      size: 14,
+                      weight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Tüm kaydedilmiş yemekleri siler',
-                    style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    style: AppTheme.body(size: 12, color: AppTheme.textMuted),
                   ),
                   onTap: _clearAllData,
                 ),
-                const Divider(color: AppTheme.darkBorder, height: 1),
-                const ListTile(
-                  leading: Icon(
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
                     Icons.auto_awesome_rounded,
-                    color: AppTheme.primaryEmerald,
+                    color: AppTheme.amberInk,
                   ),
                   title: Text(
                     'Model: Gemini 3.1 Flash-Lite + Groq',
-                    style: TextStyle(color: Colors.white),
+                    style: AppTheme.body(
+                      size: 14,
+                      weight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                   subtitle: Text(
                     'Otomatik yedekli multimodal vision API',
-                    style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    style: AppTheme.body(size: 12, color: AppTheme.textMuted),
                   ),
                 ),
-                const Divider(color: AppTheme.darkBorder, height: 1),
-                const ListTile(
-                  leading: Icon(
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
                     Icons.verified_user_rounded,
-                    color: Color(0xFF38BDF8),
+                    color: Color(0xFF3D9BE9),
                   ),
                   title: Text(
-                    'KaloriHesapla v1.0.0',
-                    style: TextStyle(color: Colors.white),
+                    'Kalori AI v1.0.0',
+                    style: AppTheme.body(
+                      size: 14,
+                      weight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                   subtitle: Text(
                     'Flutter ile Geliştirildi',
-                    style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    style: AppTheme.body(size: 12, color: AppTheme.textMuted),
                   ),
                 ),
               ],
@@ -627,11 +622,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppTheme.primaryEmerald,
-      backgroundColor: AppTheme.darkCardElevated,
+      selectedColor: AppTheme.ink,
+      backgroundColor: AppTheme.cardAlt,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : const Color(0xFF94A3B8),
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? Colors.white : AppTheme.textPrimary,
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
       ),
       onSelected: (selected) {
         if (selected) _updateDailyGoal(goal);
@@ -642,17 +637,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildSectionHeader(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, color: AppTheme.primaryEmerald, size: 16),
+        Icon(icon, color: AppTheme.amberInk, size: 16),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-          ),
-        ),
+        Text(title, style: AppTheme.sectionLabel()),
       ],
     );
   }
