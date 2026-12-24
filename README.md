@@ -1,44 +1,46 @@
 # KaloriAI
 
-Flutter ile geliştirilmiş kalori, öğün ve su takibi uygulaması.
+**[English](./README.md)** · **[Türkçe](./README.tr.md)**
 
-## Özellikler
+A calorie, meal, and water tracking app built with Flutter.
 
-- Günlük kalori ve makro takibi
-- Öğün ekleme ve geçmiş görüntüleme
-- Yapay zekâ destekli öğün analizi
-- Gemini ve Groq API desteği
-- Saatlik su içme bildirimleri
-- Kalıcı günlük seri takibi
-- Android ve iOS uygulama ikonları
+## Features
 
-## Kurulum
+- Daily calorie and macronutrient tracking
+- Meal logging and history view
+- AI-powered meal analysis
+- Gemini and Groq API support
+- Hourly water-intake reminder notifications
+- Persistent daily streak tracking
+- Android and iOS app icons
+
+## Setup
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Yapay zekâ özelliklerini kullanmak için uygulamadaki **Ayarlar** ekranından Gemini veya Groq API anahtarınızı girin. Güvenlik nedeniyle API anahtarları kaynak koda dahil edilmez.
+To use AI features, enter your Gemini or Groq API key in the app's **Settings** screen. API keys are not bundled in the source code for security reasons.
 
 ## Android APK
 
-Release APK oluşturmak için:
+To build a release APK:
 
 ```bash
 flutter build apk --release
 ```
 
-Çıktı:
+Output path:
 
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## Bildirimler
+## Notifications
 
-Uygulama ilk açılışta bildirim izni ister. İzin verildiğinde her saat su içme hatırlatıcısı gönderilir.
+The app requests notification permission on first launch. Once granted, it sends an hourly reminder to drink water.
 
-## Lisans
+## License
 
-Bu proje kişisel kullanım ve eğitim amaçlıdır.
+This project is intended for personal and educational use.
